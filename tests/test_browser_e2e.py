@@ -155,7 +155,11 @@ def test_real_browser_synthetic_user_flow():
         price_report = Path(price_download.path()).read_text(encoding="utf-8")
         assert "price-insight-1.0" in price_report
         assert "합성 거래" not in price_report and "거래내용" not in price_report
-        page.get_by_role("tab", name="카테고리별 상세 분석").click()
+        # A file-only download must leave the current view intact.
+        expect(page.get_by_role("tab", name="소비자물가지수 및 물가 현황")).to_have_attribute("aria-selected", "true")
+        details_tab = page.get_by_role("tab", name="카테고리별 상세 분석")
+        details_tab.click()
+        expect(details_tab).to_have_attribute("aria-selected", "true")
         page.get_by_role("button", name="이 카테고리로 Decision Lab 열기").click()
         expect(page.get_by_role("heading", name="SpendWise Decision Lab · 소비 선택 실험실")).to_be_visible()
         expect(page.get_by_text("동일 기준선에서 선택 조건 비교", exact=True)).to_be_visible()

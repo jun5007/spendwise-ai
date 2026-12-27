@@ -319,7 +319,7 @@ def render_price_change_page(frame: pd.DataFrame) -> None:
     with tabs[0]:
         st.dataframe(mapping, hide_index=True, width="stretch")
         st.caption("전국 CPI는 개인 결제 가격과 동일하지 않으며 오프라인 값은 분석 기준입니다.")
-        st.download_button("Price Insight 보고서", build_price_insight_report(price), "spendwise-price-insight.md", "text/markdown")
+        st.download_button("Price Insight 보고서", build_price_insight_report(price), "spendwise-price-insight.md", "text/markdown", on_click="ignore")
     with tabs[1]:
         st.plotly_chart(mcheck_relative_bar(mcheck["detail"]), width="stretch")
         totals = price["totals"]
