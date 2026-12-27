@@ -48,11 +48,13 @@ def managed_edge(diagnostic_name: str):
     from playwright.sync_api import sync_playwright
 
     wait_for_server()
-    edge = find_edge()
-    assert edge.exists(), f"Microsoft Edge 실행 파일을 찾지 못했습니다: {edge}"
+    use_chromium = os.environ.get("SPENDWISE_BROWSER") == "chromium"
+    edge = None if use_chromium else find_edge()
+    if edge is not None:
+        assert edge.exists(), f"Microsoft Edge 실행 파일을 찾지 못했습니다: {edge}"
     diagnostic_dir = Path(__file__).resolve().parents[1] / "results" / "stage-014"
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=str(edge), headless=True, timeout=30_000)
+        browser = playwright.chromium.launch(**({"executable_path": str(edge)} if edge is not None else {}), headless=True, timeout=30_000)
         try:
             yield browser
         except BaseException:

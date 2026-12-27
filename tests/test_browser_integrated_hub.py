@@ -27,7 +27,10 @@ def test_integrated_pages_schedule_checkbox_terra_and_report(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=str(_edge()), headless=True)
+        browser = playwright.chromium.launch(
+            **({} if os.environ.get("SPENDWISE_BROWSER") == "chromium" else {"executable_path": str(_edge())}),
+            headless=True,
+        )
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(30_000)
