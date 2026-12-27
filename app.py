@@ -161,6 +161,25 @@ def clear_upload_secrets() -> None:
             st.session_state.pop(state_key, None)
 
 
+def render_multi_bank_quality(frame: pd.DataFrame) -> None:
+    multi_report = frame.attrs.get("multi_bank_report", {})
+    if multi_report:
+        with st.expander("다중 은행 통합 품질", expanded=True):
+            m1, m2, m3 = st.columns(3)
+            m1.metric("통합 파일", f"{multi_report['파일수']:,}개")
+            m2.metric("은행", f"{multi_report['은행수']:,}곳")
+            duplicate_candidates = multi_report.get("중복후보")
+            m3.metric("중복 검토 후보", f"{len(duplicate_candidates):,}쌍" if isinstance(duplicate_candidates, pd.DataFrame) else "0쌍")
+            st.dataframe(source_spending_summary(frame), hide_index=True, width="stretch")
+            if isinstance(duplicate_candidates, pd.DataFrame) and not duplicate_candidates.empty:
+                st.warning("후보 거래는 자동 삭제하지 않았습니다. 같은 날짜·금액의 정상 거래를 보존하며 파일 ID·원본 행 번호와 근거만 표시합니다.")
+                st.dataframe(duplicate_candidates, hide_index=True, width="stretch")
+            overlaps = multi_report.get("기간겹침")
+            if isinstance(overlaps, pd.DataFrame) and not overlaps.empty:
+                st.caption("파일별 조회 기간이 겹칩니다. 겹침 자체는 중복 거래의 증거가 아닙니다.")
+                st.dataframe(overlaps, hide_index=True, width="stretch")
+
+
 def source_summary(frame: pd.DataFrame | None) -> None:
     if frame is None or frame.empty:
         st.info("현재 세션에 분석할 거래내역이 없습니다. 1단계에서 가상 데이터 또는 실제 파일을 불러오세요.")
@@ -262,7 +281,7 @@ if page == PAGES[0]:
 else:
     st.markdown(
         f'<div class="sw-page-bar"><span class="sw-page-brand">SpendWise AI</span>'
-        f'<span class="sw-page-location">현재 기능 · {page}</span></div>',
+        f'<span class="sw-page-location">현재 기능 · {page if page in PAGES else "전처리 결과 확인"}</span></div>',
         unsafe_allow_html=True,
     )
 frame = st.session_state.get("transactions")
@@ -678,6 +697,7 @@ elif frame is None and page not in (PAGES[4], PAGES[5]):
     st.warning("1단계에서 가상 데이터 체험 또는 실제 파일 업로드를 먼저 진행해 주세요.")
 
 elif page == PAGES[1]:
+    render_multi_bank_quality(frame)
     render_analysis_budget_page(frame)
 
 elif page == PAGES[2]:
@@ -686,22 +706,7 @@ elif page == PAGES[2]:
 elif page == "__legacy_diagnosis__":
     st.subheader("소비 습관과 변화 근거")
     source_summary(frame)
-    multi_report = frame.attrs.get("multi_bank_report", {})
-    if multi_report:
-        with st.expander("다중 은행 통합 품질", expanded=True):
-            m1, m2, m3 = st.columns(3)
-            m1.metric("통합 파일", f"{multi_report['파일수']:,}개")
-            m2.metric("은행", f"{multi_report['은행수']:,}곳")
-            duplicate_candidates = multi_report.get("중복후보")
-            m3.metric("중복 검토 후보", f"{len(duplicate_candidates):,}쌍" if isinstance(duplicate_candidates, pd.DataFrame) else "0쌍")
-            st.dataframe(source_spending_summary(frame), hide_index=True, width="stretch")
-            if isinstance(duplicate_candidates, pd.DataFrame) and not duplicate_candidates.empty:
-                st.warning("후보 거래는 자동 삭제하지 않았습니다. 같은 날짜·금액의 정상 거래를 보존하며 파일 ID·원본 행 번호와 근거만 표시합니다.")
-                st.dataframe(duplicate_candidates, hide_index=True, width="stretch")
-            overlaps = multi_report.get("기간겹침")
-            if isinstance(overlaps, pd.DataFrame) and not overlaps.empty:
-                st.caption("파일별 조회 기간이 겹칩니다. 겹침 자체는 중복 거래의 증거가 아닙니다.")
-                st.dataframe(overlaps, hide_index=True, width="stretch")
+    render_multi_bank_quality(frame)
     summary = summaries(frame)
     quality = data_quality_report(frame)
     c1, c2, c3 = st.columns(3)
