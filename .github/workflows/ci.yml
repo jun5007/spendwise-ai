@@ -35,3 +35,26 @@ jobs:
         run: python -m pip check
       - name: Run synthetic and unit test suite
         run: python -m pytest -q
+  browser:
+    name: Chromium integrated synthetic flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SPENDWISE_RUN_BROWSER_TESTS: "1"
+      SPENDWISE_BROWSER: chromium
+      SPENDWISE_BASE_URL: http://127.0.0.1:8502
+      OPENAI_API_KEY: ""
+      ECOS_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Run browser tests against local Streamlit
+        run: |
+          python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8502 > /tmp/spendwise-streamlit.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/spendwise-streamlit.log' EXIT
+          python -m pytest -q tests/test_browser_e2e.py tests/test_browser_integrated_hub.py

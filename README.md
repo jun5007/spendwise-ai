@@ -89,6 +89,8 @@ $env:SPENDWISE_BASE_URL = "http://127.0.0.1:8501"   # 앱 주소
 .\.venv\Scripts\python.exe -m pytest -q tests/test_browser_e2e.py tests/test_browser_integrated_hub.py
 ```
 
+GitHub Actions에서는 Linux Chromium으로 같은 네 가지 브라우저 테스트를 별도 실행합니다. 가상 데이터와 합성 키로만 검증하며 외부 서비스의 응답 정확도나 실제 모바일 기기 테스트를 뜻하지 않습니다.
+
 자세한 기록은 [테스트 결과](docs/TEST_RESULTS_V060A4.md)에 있습니다.
 
 ## 한계
