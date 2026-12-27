@@ -1,0 +1,23 @@
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F8F7"
+textColor = "#173042"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[logger]
+hideWelcomeMessage = true
+
+[server]
+address = "127.0.0.1"
+port = 8502
+headless = false
+showEmailPrompt = false
+
