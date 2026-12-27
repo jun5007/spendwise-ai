@@ -125,28 +125,35 @@ def test_real_browser_synthetic_user_flow():
         expect(page.get_by_text("정규화된 공통 스키마")).to_be_visible(timeout=20_000)
         expect(page.get_by_text("가상 데이터", exact=True)).to_be_visible()
 
-        page.get_by_text("3. 소비 진단", exact=True).click()
-        expect(page.get_by_role("heading", name="소비 습관과 변화 근거")).to_be_visible()
-        expect(page.get_by_text("관측 소비", exact=True)).to_be_visible()
-        expect(page.get_by_text("카테고리별 지출", exact=True)).to_be_visible()
-        expect(page.get_by_text("주별 지출 변화", exact=True)).to_be_visible()
-        expect(page.get_by_text("데이터 품질과 계산 범위", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="Markdown 보고서 다운로드")).to_be_visible(timeout=20_000)
+        expect(page.get_by_text("현재 기능 · 전처리 결과 확인", exact=True)).to_be_visible()
+        assert "__internal" not in page.locator("body").inner_text()
+
+        page.get_by_text("2. 소비 분석 및 예산 관리", exact=True).click()
+        expect(page.get_by_role("heading", name="SpendWise AI · 소비 분석 및 예산 관리")).to_be_visible()
+        expect(page.get_by_text("관측 소비", exact=True).first).to_be_visible()
+        expect(page.get_by_text("계산 범위와 품질 근거", exact=True)).to_be_visible()
+        page.get_by_role("tab", name="카테고리별 소비 분석").click()
         expect(page.get_by_role("button", name="카테고리 CSV 다운로드")).to_be_visible()
-        expect(page.get_by_role("heading", name="SpendWise Price Insight · 소비 변화 설명")).to_be_visible()
-        expect(page.get_by_text("물가 기준 효과", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="Price Insight Markdown 보고서")).to_be_visible()
-        plots = page.locator(".js-plotly-plot")
-        expect(plots.first).to_be_attached(timeout=20_000)
-        assert plots.count() >= 3
+        expect(page.locator(".js-plotly-plot").first).to_be_visible(timeout=20_000)
+        page.get_by_role("tab", name="소비 가치 연구소").click()
+        page.get_by_role("slider", name="소비 만족도").fill("5")
+        page.get_by_role("button", name="가치 평가 기록").click()
+        expect(page.get_by_text("현재 세션에 기록했습니다.")).to_be_visible()
+        expect(page.get_by_text("1건", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="비식별 소비 분석 보고서")).to_be_visible()
+
+        page.get_by_text("3. 물가와 소비 변화", exact=True).click()
+        expect(page.get_by_role("heading", name="SpendWise AI · 물가와 소비 변화")).to_be_visible()
+        expect(page.get_by_role("button", name="Price Insight 보고서")).to_be_visible(timeout=20_000)
         page.screenshot(path=str(stage012_dir / "price-insight-desktop.png"), full_page=True)
         with page.expect_download() as price_download_info:
-            page.get_by_role("button", name="Price Insight Markdown 보고서").click()
+            page.get_by_role("button", name="Price Insight 보고서").click()
         price_download = price_download_info.value
         assert price_download.suggested_filename == "spendwise-price-insight.md"
         price_report = Path(price_download.path()).read_text(encoding="utf-8")
         assert "price-insight-1.0" in price_report
         assert "합성 거래" not in price_report and "거래내용" not in price_report
+        page.get_by_role("tab", name="카테고리별 상세 분석").click()
         page.get_by_role("button", name="이 카테고리로 Decision Lab 열기").click()
         expect(page.get_by_role("heading", name="SpendWise Decision Lab · 소비 선택 실험실")).to_be_visible()
         expect(page.get_by_text("동일 기준선에서 선택 조건 비교", exact=True)).to_be_visible()
@@ -178,19 +185,11 @@ def test_real_browser_synthetic_user_flow():
         page.get_by_role("tab", name="구매 비교").click()
         expect(page.get_by_text("32,000원", exact=True)).to_be_visible()
 
-        page.get_by_text("7. AI 소비 코치", exact=True).click()
-        expect(page.get_by_role("heading", name="목표 기반 AI 소비 코치")).to_be_visible()
-        expect(page.get_by_text("규칙 기반 코치 · 금융 원문을 외부로 전송하지 않습니다.")).to_be_visible()
-        expect(page.get_by_text("분석 근거", exact=True)).to_be_visible()
-        page.get_by_role("button", name="추천 조건을 머니 멀티버스에서 확인").click()
-        expect(page.get_by_role("heading", name="SpendWise Decision Lab · 소비 선택 실험실")).to_be_visible(timeout=20_000)
-
-        page.locator(".st-key-nav_btn_5 button").click()
-        expect(page.get_by_role("heading", name="소비 가치 연구소")).to_be_visible(timeout=20_000)
-        page.get_by_role("slider", name="소비 만족도").fill("5")
-        page.get_by_role("button", name="가치 평가 기록").click()
-        expect(page.get_by_text("현재 세션에 기록했습니다.")).to_be_visible()
-        expect(page.get_by_text("1건", exact=True)).to_be_visible()
+        page.get_by_text("7. AI 코칭 및 종합 보고서", exact=True).click()
+        expect(page.get_by_role("heading", name="SpendWise AI · AI 코칭 및 종합 보고서")).to_be_visible()
+        expect(page.get_by_text("로컬 규칙 기반 · 외부 전송 없음", exact=True)).to_be_visible(timeout=20_000)
+        page.get_by_role("tab", name="종합 보고서").click()
+        expect(page.get_by_role("button", name="종합 비식별 Markdown 보고서")).to_be_visible()
 
         page.get_by_text("5. 소비 선택 게임", exact=True).click()
         expect(page.get_by_role("heading", name="SpendWise AI · 소비 선택 게임")).to_be_visible()
@@ -204,9 +203,9 @@ def test_real_browser_synthetic_user_flow():
         isolated_context.set_default_navigation_timeout(30_000)
         isolated_page = isolated_context.new_page()
         isolated_page.goto(BASE_URL, wait_until="networkidle")
-        isolated_page.get_by_text("3. 소비 진단", exact=True).click()
+        isolated_page.get_by_text("3. 물가와 소비 변화", exact=True).click()
         expect(isolated_page.get_by_text("1단계에서 가상 데이터 체험 또는 실제 파일 업로드를 먼저 진행해 주세요.")).to_be_visible()
-        isolated_page.get_by_text("1. 데이터 불러오기", exact=True).click()
+        isolated_page.get_by_text("1. 데이터 불러오기 및 설정", exact=True).click()
         isolated_page.get_by_label("체험할 가상 은행").click()
         isolated_page.keyboard.press("ArrowDown")
         isolated_page.keyboard.press("Enter")
@@ -227,11 +226,11 @@ def test_real_browser_synthetic_user_flow():
 
         mobile_page.get_by_role("button", name="가상 데이터로 시작").click()
         expect(mobile_page.get_by_text("정규화된 공통 스키마")).to_be_visible(timeout=20_000)
-        mobile_diagnosis_nav = mobile_page.get_by_text("3. 소비 진단", exact=True)
+        mobile_diagnosis_nav = mobile_page.get_by_text("3. 물가와 소비 변화", exact=True)
         if not mobile_diagnosis_nav.is_visible():
             mobile_page.get_by_test_id("stExpandSidebarButton").click()
         mobile_diagnosis_nav.click()
-        expect(mobile_page.get_by_role("heading", name="SpendWise Price Insight · 소비 변화 설명")).to_be_visible(timeout=20_000)
+        expect(mobile_page.get_by_role("heading", name="SpendWise AI · 물가와 소비 변화")).to_be_visible(timeout=20_000)
         collapse_sidebar = mobile_page.get_by_test_id("stSidebarCollapseButton")
         if collapse_sidebar.is_visible():
             collapse_sidebar.click()
@@ -242,8 +241,8 @@ def test_real_browser_synthetic_user_flow():
         expect(mobile_page.get_by_test_id("stSidebar")).not_to_be_visible(timeout=5_000)
         assert mobile_page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
         mobile_page.screenshot(path=str(stage012_dir / "price-insight-mobile.png"), full_page=True)
+        mobile_page.get_by_role("tab", name="카테고리별 상세 분석").click()
         mobile_page.get_by_role("button", name="이 카테고리로 Decision Lab 열기").click()
-        mobile_decision_nav = mobile_page.get_by_text("4. 머니 멀티버스", exact=True)
         expect(mobile_page.get_by_role("heading", name="SpendWise Decision Lab · 소비 선택 실험실")).to_be_visible(timeout=20_000)
         collapse_sidebar = mobile_page.get_by_test_id("stSidebarCollapseButton")
         if collapse_sidebar.is_visible():
@@ -251,7 +250,7 @@ def test_real_browser_synthetic_user_flow():
         else:
             mobile_page.keyboard.press("Escape")
         expect(mobile_page.get_by_test_id("stSidebar")).not_to_be_visible(timeout=5_000)
-        expect(mobile_page.get_by_role("spinbutton", name="실험 시작 생활비")).to_be_visible(timeout=20_000)
+        expect(mobile_page.get_by_role("spinbutton", name="공통 월 소비 예산")).to_be_visible(timeout=20_000)
         expect(mobile_page.get_by_role("button", name="소비 실험 Markdown 보고서")).to_be_visible(timeout=20_000)
         mobile_page.locator(".js-plotly-plot").first.wait_for(state="visible", timeout=20_000)
         assert mobile_page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
@@ -259,8 +258,10 @@ def test_real_browser_synthetic_user_flow():
 
         page.get_by_role("button", name="현재 분석 데이터 삭제").click()
         expect(page.get_by_text("현재 세션의 업로드, 거래, 목표, 예측과 시나리오를 삭제했습니다.")).to_be_visible()
-        page.get_by_text("3. 소비 진단", exact=True).click()
+        page.get_by_text("3. 물가와 소비 변화", exact=True).click()
         expect(page.get_by_text("1단계에서 가상 데이터 체험 또는 실제 파일 업로드를 먼저 진행해 주세요.")).to_be_visible()
+
+
 def test_real_browser_encrypted_upload_and_retry(tmp_path):
     from playwright.sync_api import expect
     from spendwise.sample_data import create_sample_files, encrypt_sample_bytes
@@ -285,7 +286,7 @@ def test_real_browser_encrypted_upload_and_retry(tmp_path):
         page.get_by_role("button", name="4단계 · 정규화 미리보기 만들기").click()
         expect(page.get_by_text("공통 12개 열로", exact=False)).to_be_visible(timeout=20_000)
         page.get_by_role("button", name="5단계 · 이 결과로 분석 시작").click()
-        expect(page.get_by_role("heading", name="소비 습관과 변화 근거")).to_be_visible(timeout=20_000)
+        expect(page.get_by_role("heading", name="SpendWise AI · 소비 분석 및 예산 관리")).to_be_visible(timeout=20_000)
 
 
 def test_real_browser_multibank_csv_integration(tmp_path):
@@ -328,7 +329,7 @@ def test_real_browser_multibank_csv_integration(tmp_path):
         page.get_by_text(period_label, exact=True).click()
         expect(page.get_by_role("checkbox", name=period_label)).to_be_checked()
         page.get_by_role("button", name="선택한 정상 파일 통합 분석").click()
-        expect(page.get_by_role("heading", name="소비 습관과 변화 근거")).to_be_visible(timeout=20_000)
+        expect(page.get_by_role("heading", name="SpendWise AI · 소비 분석 및 예산 관리")).to_be_visible(timeout=20_000)
         expect(page.get_by_text("다중 은행 통합 품질", exact=True)).to_be_visible()
         expect(page.get_by_text("통합 파일", exact=True)).to_be_visible()
         expect(page.get_by_text("중복 검토 후보", exact=True)).to_be_visible()

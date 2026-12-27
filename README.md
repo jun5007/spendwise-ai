@@ -16,6 +16,12 @@
 | 6. 일정 및 예산 플래너 | 일정별 비용 추정, 달력, 저장과 복원 |
 | 7. AI 코칭 및 종합 보고서 | 규칙 기반 코칭(기본), GPT·로컬 LLM(선택), 보고서 |
 
+| 소비 분석 | 소비 선택 게임 |
+|---|---|
+| ![카테고리별 소비 분석 화면](docs/images/analysis.png) | ![도트 마을 소비 선택 게임 화면](docs/images/game.png) |
+
+화면의 거래와 금액은 모두 가상 데이터입니다.
+
 ## 구조
 
 ```mermaid
@@ -75,7 +81,15 @@ Windows에 Python 3.11~3.15 중 하나를 설치한 뒤 실행합니다.
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-2026년 12월 6일 Windows에서 같은 테스트를 Python 3.11부터 3.15까지 다섯 버전으로 실행했고, 버전마다 189개 통과, 4개 건너뜀이었습니다. Edge 브라우저로 주요 화면 흐름도 확인했습니다. 자세한 기록은 [테스트 결과](docs/TEST_RESULTS_V060A4.md)에 있습니다.
+2026년 12월 6일 Windows에서 같은 테스트를 Python 3.11부터 3.15까지 다섯 버전으로 실행했고, 버전마다 189개 통과, 4개 건너뜀이었습니다. Edge 브라우저 테스트 4개는 앱을 먼저 켠 뒤 따로 실행합니다. 2026년 12월 27일에 현재 메뉴 이름에 맞춰 고쳤고 모두 통과했습니다.
+
+```powershell
+$env:SPENDWISE_RUN_BROWSER_TESTS = "1"
+$env:SPENDWISE_BASE_URL = "http://127.0.0.1:8501"   # 앱 주소
+.\.venv\Scripts\python.exe -m pytest -q tests/test_browser_e2e.py tests/test_browser_integrated_hub.py
+```
+
+자세한 기록은 [테스트 결과](docs/TEST_RESULTS_V060A4.md)에 있습니다.
 
 ## 한계
 

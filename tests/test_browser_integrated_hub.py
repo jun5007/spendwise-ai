@@ -61,6 +61,8 @@ def test_integrated_pages_schedule_checkbox_terra_and_report(tmp_path):
         expect(page.get_by_role("heading", name="SpendWise AI · 소비 선택 게임")).to_be_visible()
         page.get_by_role("button", name="내 소비 패턴으로 한 달 살림 시작").click()
         expect(page.get_by_role("button", name="현재 게임 저장하기 · JSON")).to_be_visible()
+        # 화면을 다시 그리는 중에 누르면 내려받기가 취소되므로 실행 표시가 사라질 때까지 기다린다.
+        expect(page.get_by_test_id("stStatusWidget")).to_have_count(0)
         game_path = tmp_path / "game.json"
         with page.expect_download() as info:
             page.get_by_role("button", name="현재 게임 저장하기 · JSON").click()
@@ -70,7 +72,10 @@ def test_integrated_pages_schedule_checkbox_terra_and_report(tmp_path):
         page.get_by_text("7. AI 코칭 및 종합 보고서", exact=True).click()
         expect(page.get_by_role("heading", name="AI 코칭 및 종합 보고서")).to_be_visible()
         expect(page.get_by_role("heading", name="OpenAI API 연결 설정")).to_be_visible()
-        page.get_by_text("API 키와 모델 설정", exact=True).click()
+        # 키가 없으면 설정 칸이 처음부터 열려 있어, 다시 누르면 닫힌다.
+        expect(page.get_by_test_id("stStatusWidget")).to_have_count(0)
+        if not page.get_by_label("OpenAI API 키", exact=True).is_visible():
+            page.get_by_text("API 키와 모델 설정", exact=True).click()
         page.get_by_label("OpenAI API 키", exact=True).fill("synthetic-browser-session-key")
         page.get_by_role("button", name="API 키 적용").click()
         expect(page.get_by_text("직접 입력한 API 키 사용 중", exact=False).first).to_be_visible()
@@ -78,9 +83,13 @@ def test_integrated_pages_schedule_checkbox_terra_and_report(tmp_path):
         page.get_by_text("5. 소비 선택 게임", exact=True).click()
         expect(page.get_by_text("직접 입력한 API 키 사용 중", exact=False).first).to_be_visible()
         page.get_by_text("7. AI 코칭 및 종합 보고서", exact=True).click()
+        expect(page.get_by_role("heading", name="AI 코칭 및 종합 보고서")).to_be_visible()
+        expect(page.get_by_test_id("stStatusWidget")).to_have_count(0)
         disconnect = page.get_by_role("button", name="API 키 연결 해제")
+        page.wait_for_timeout(1_000)  # 설정 칸이 접히는 동작이 끝난 뒤 열림 여부를 본다.
         if not disconnect.is_visible():
             page.get_by_text("API 키와 모델 설정", exact=True).click()
+        expect(disconnect).to_be_visible()
         disconnect.click()
         # Streamlit AppTest separately asserts that the key is removed. Edge can
         # retain the pre-rerun text node briefly, so do not treat that locator as
