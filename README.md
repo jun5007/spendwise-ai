@@ -1,3 +1,5 @@
+**한국어 / Original** · [English overview](README_EN.md)
+
 # SpendWise AI
 
 은행 거래 파일을 읽어 소비를 분석하고, 앞으로의 지출 선택을 비교해 보는 로컬 웹 앱입니다. 다섯 명이 각자 만든 기능을 하나의 Streamlit 앱으로 합친 수업 팀 프로젝트입니다. (2026.10~12, v0.6.0a4)
